@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>知识外脑</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+body {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+}
+.container { max-width: 1000px; margin: 0 auto; }
+.header {
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    text-align: center;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+.header h1 {
+    color: #4A90D9;
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+.header p { color: #666; font-size: 14px; }
+.search-box {
+    margin-top: 20px;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+.search-input {
+    padding: 12px 20px;
+    border: 2px solid #E3F2FD;
+    border-radius: 25px;
+    font-size: 14px;
+    width: 300px;
+    outline: none;
+    transition: border-color 0.3s;
+}
+.search-input:focus { border-color: #4A90D9; }
+.search-btn {
+    padding: 12px 25px;
+    background: #4A90D9;
+    color: white;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.3s;
+}
+.search-btn:hover { background: #357ABD; }
+.highlight {
+    background: #FFF59D;
+    padding: 2px 4px;
+    border-radius: 3px;
+}
+.search-result-info {
+    margin-top: 15px;
+    color: #4A90D9;
+    font-size: 14px;
+    font-weight: bold;
+}
+.stats {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+.stat {
+    background: #E3F2FD;
+    color: #1976D2;
+    padding: 8px 18px;
+    border-radius: 20px;
+    font-size: 14px;
+}
+.nav-tabs {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+.nav-tab {
+    padding: 12px 25px;
+    background: rgba(255,255,255,0.9);
+    border: none;
+    border-radius: 8px 8px 0 0;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    color: #666;
+    transition: all 0.3s;
+}
+.nav-tab:hover { background: white; color: #4A90D9; }
+.nav-tab.active { background: white; color: #4A90D9; }
+.section {
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    display: none;
+}
+.section.active { display: block; }
+.section h2 {
+    color: #333;
+    font-size: 20px;
+    border-bottom: 3px solid #4A90D9;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+}
+.item {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-left: 4px solid #4A90D9;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.item:hover {
+    transform: translateX(5px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+.item-title {
+    font-weight: bold;
+    color: #333;
+    font-size: 16px;
+    margin-bottom: 8px;
+}
+.item-content {
+    color: #555;
+    line-height: 1.8;
+    font-size: 14px;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+.item-link {
+    display: inline-block;
+    margin-top: 10px;
+    background: #E3F2FD;
+    color: #1976D2;
+    padding: 6px 15px;
+    border-radius: 20px;
+    text-decoration: none;
+    font-size: 13px;
+    transition: background 0.3s;
+}
+.item-link:hover { background: #BBDEFB; }
+.item-img {
+    max-width: 100%;
+    border-radius: 6px;
+    margin-top: 10px;
+    border: 1px solid #ddd;
+}
+.item-time {
+    font-size: 12px;
+    color: #999;
+    margin-top: 10px;
+    text-align: right;
+}
+.empty {
+    text-align: center;
+    color: #999;
+    padding: 40px;
+    font-size: 14px;
+}
+.back-to-top {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 50px;
+    height: 50px;
+    background: #4A90D9;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    transition: all 0.3s;
+    display: none;
+}
+.back-to-top:hover { background: #357ABD; transform: translateY(-3px); }
+footer {
+    text-align: center;
+    color: white;
+    margin-top: 20px;
+    opacity: 0.9;
+    font-size: 14px;
+}
+@media (max-width: 768px) {
+    .search-input { width: 100%; }
+    .search-box { flex-direction: column; align-items: center; }
+    .nav-tabs { overflow-x: auto; }
+    body { padding: 10px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>知识外脑</h1>
+        <p>记录学习过程，分享知识成果</p>
+        <div class="search-box">
+            <input type="text" class="search-input" id="searchInput" placeholder="搜索关键词... (支持多关键词空格分隔)">
+            <button class="search-btn" onclick="searchContent()">搜索</button>
+            <button class="search-btn" onclick="clearSearch()" style="background: #f44336;">清除</button>
+        </div>
+        <div class="search-result-info" id="searchResult"></div>
+        <div class="stats">
+            <span class="stat">共 39 条</span>
+            <span class="stat">学习 14 条</span>
+            <span class="stat">作业 4 条</span>
+            <span class="stat">易错 14 条</span>
+            <span class="stat">链接 7 条</span>
+        </div>
+    </div>
+    <div class="nav-tabs">
+        <button class="nav-tab active" onclick="showSection('xuexi', this)">学习笔记</button>
+        <button class="nav-tab" onclick="showSection('zuoye', this)">作业</button>
+        <button class="nav-tab" onclick="showSection('yicuoti', this)">易错题</button>
+        <button class="nav-tab" onclick="showSection('lianjie', this)">链接</button>
+        <button class="nav-tab" onclick="showAll(this)">全部显示</button>
+    </div>
+    <div class="section active" id="xuexi">
+        <h2>学习笔记</h2>
+        <div class="item">
+            <div class="item-title">Python变量与数据类型</div>
+            <div class="item-content">【基本数据类型】<br>1. 数字：int, float, complex<br>   a = 10           # int<br>   b = 3.14         # float<br>   c = 2 + 3j         # complex<br><br>2. 字符串：str<br>   s = "Hello"       # 双引号<br>   s = 'Hello'       # 单引号<br>   s = """多行<br>   文本"""            # 三引号<br><br>3. 列表：list (可变)<br>   lst = [1, 2, 3]<br>   lst.append(4)      # 添加<br>   lst[0] = 0         # 修改<br><br>4. 元组：tuple (不可变)<br>   t = (1, 2, 3)<br>   # 不能修改元素<br><br>5. 字典：dict (键值对)<br>   d = {"name": "张三", "age": 20}<br>   d["name"]          # 访问<br>   d["gender"] = "男"  # 添加<br><br>6. 集合：set (无序不重复)<br>   s = {1, 2, 2, 3}  # {1, 2, 3}<br><br>7. 布尔值：bool<br>   True, False<br><br>【类型转换】<br>int("123")          # 字符串转整数<br>float("3.14")       # 字符串转浮点数<br>str(123)            # 数字转字符串<br>list("abc")          # 字符串转列表<br>tuple([1, 2, 3])    # 列表转元组<br><br>【类型检查】<br>type(x)               # 返回类型<br>isinstance(x, int)     # 判断类型<br><br>【命名规则】<br>- 字母、数字、下划线<br>- 不能以数字开头<br>- 区分大小写<br>- 不能是关键字<br><br>关键字：and, as, assert, break, class, continue, def, del, elif, else, except, False, finally, for, from, global, if, import, in, is, lambda, None, nonlocal, not, or, pass, raise, return, True, try, while, with, yield</div>
+            <div class="item-time">2026-06-01 11:00</div>
+        </div>
+        <div class="item">
+            <div class="item-title">Python面向对象编程(OOP)</div>
+            <div class="item-content">【核心概念】<br>- 类(Class)：对象的蓝图模板<br>- 对象(Object)：类的实例<br>- 封装(Encapsulation)：数据和方法封装在类中<br>- 继承(Inheritance)：子类继承父类属性和方法<br>- 多态(Polymorphism)：同一接口不同实现<br><br>【实际应用】<br>1. Character类：管理角色属性（财富、学业、健康、心情、体力）<br>2. Activity类：定义活动及其效果<br>3. RandomEvent类：随机事件系统<br>4. UniversityLifeGame类：游戏主控制器<br><br>【代码示例】<br>class Character:<br>    def __init__(self):<br>        self.wealth = 1000<br>        self.health = 80<br>    <br>    def reset_energy(self):<br>        self.energy = 5<br><br>【学习心得】<br>OOP使代码结构更清晰，便于维护和扩展。通过封装数据和方法，实现了模块化设计。</div>
+            <div class="item-time">2026-06-01 09:00</div>
+        </div>
+        <div class="item">
+            <div class="item-title">Python运算符与表达式</div>
+            <div class="item-content">【算术运算符】<br>+   加法        5 + 3 = 8<br>-   减法        5 - 3 = 2<br>*   乘法        5 * 3 = 15<br>/   除法        5 / 3 = 1.666...<br>//  整除        5 // 3 = 1<br>%   取余        5 % 3 = 2<br>**  幂运算      2 ** 3 = 8<br><br>【比较运算符】<br>==  等于<br>!=  不等于<br>&gt;   大于<br>&lt;   小于<br>&gt;=  大于等于<br>&lt;=  小于等于<br><br>【逻辑运算符】<br>and  与 (都真才真)<br>or   或 (有真就真)<br>not  非 (取反)<br><br>【赋值运算符】<br>=    a = 5<br>+=   a += 3  # a = a + 3<br>-=   a -= 3  # a = a - 3<br>*=   a *= 3  # a = a * 3<br>/=   a /= 3  # a = a / 3<br>//=  a //= 3 # a = a // 3<br>%=   a %= 3  # a = a % 3<br>**=  a **= 3 # a = a ** 3<br><br>【成员运算符】<br>in     在序列中<br>not in 不在序列中<br><br>【身份运算符】<br>is      是同一对象<br>is not  不是同一对象<br><br>【位运算符】<br>&amp;   按位与<br>|   按位或<br>^   按位异或<br>~   按位取反<br>&lt;&lt;  左移<br>&gt;&gt;  右移<br><br>【运算符优先级（从高到低）】<br>1. ** (幂运算)<br>2. ~ + - (取反、正负号)<br>3. * / // %<br>4. + -<br>5. &lt;&lt; &gt;&gt;<br>6. &amp;<br>7. ^ |<br>8. == != &lt; &gt; &lt;= &gt;=<br>9. not<br>10. and<br>11. or<br><br>【注意】<br>- 可以用括号改变优先级<br>- 不确定时加括号增加可读性</div>
+            <div class="item-time">2026-06-01 11:05</div>
+        </div>
+        <div class="item">
+            <div class="item-title">Python流程控制</div>
+            <div class="item-content">【if条件判断】<br>if 条件1:<br>    # 代码块1<br>elif 条件2:<br>    # 代码块2<br>else:<br>    # 代码块3<br><br>示例：<br>score = 85<br>if score &gt;= 90:<br>    print("优秀")<br>elif score &gt;= 60:<br>    print("及格")<br>else:<br>    print("不及格")<br><br>【for循环】<br>遍历序列：<br>for item in [1, 2, 3]:<br>    print(item)<br><br>遍历范围：<br>for i in range(5):      # 0,1,2,3,4<br>for i in range(1, 6):    # 1,2,3,4,5<br>for i in range(0, 10, 2):  # 0,2,4,6,8<br><br>遍历字典：<br>for key in dict.keys():<br>for value in dict.values():<br>for key, value in dict.items():<br><br>【while循环】<br>i = 0<br>while i &lt; 5:<br>    print(i)<br>    i += 1<br><br>【循环控制】<br>break    # 跳出整个循环<br>continue # 跳过本次循环<br>pass     # 空语句，占位用<br><br>【三元表达式】<br>result = 值1 if 条件 else 值2<br><br>示例：<br>status = "及格" if score &gt;= 60 else "不及格"<br><br>【注意】<br>- Python使用缩进来表示代码块<br>- 缩进必须一致（通常4个空格）<br>- 不要混用空格和Tab</div>
+            <div class="item-time">2026-06-01 11:10</div>
+        </div>
+        <div class="item">
+            <div class="item-title">Python列表常用方法</div>
+            <div class="item-content">【列表定义】<br>lst = [1, 2, 3, 4, 5]<br><br>【添加元素】<br>lst.append(6)          # [1,2,3,4,5,6]<br>lst.insert(0, 0)      # 在索引0插入<br>lst.extend([7, 8])     # 扩展列表<br><br>【删除元素】<br>lst.pop()             # 移除最后一个<br>lst.pop(0)             # 移除索引0的元素<br>lst.remove(3)           # 移除第一个值为3的元素<br>del lst[0]            # 删除索引0的元素<br>lst.clear()           # 清空列表<br><br>【查询和统计】<br>lst.index(3)           # 查找元素索引<br>lst.count(2)           # 统计出现次数<br>len(lst)             # 列表长度<br><br>【排序】<br>lst.sort()            # 原地排序<br>lst.sort(reverse=True) # 降序<br>sorted(lst)            # 返回排序后的新列表<br><br>【其他方法】<br>lst.reverse()         # 反转列表<br>lst.copy()            # 浅复制<br><br>【列表切片】<br>lst[start:end:step]<br><br>示例：<br>lst = [0, 1, 2, 3, 4, 5]<br>lst[1:4]     # [1, 2, 3]<br>lst[:3]         # [0, 1, 2]<br>lst[3:]         # [3, 4, 5]<br>lst[::2]        # [0, 2, 4]<br>lst[::-1]      # [5, 4, 3, 2, 1, 0]<br><br>【列表推导式】<br>new_list = [表达式 for item in 列表 if 条件]<br><br>示例：<br>squares = [x**2 for x in range(5)]          # [0, 1, 4, 9, 16]<br>evens = [x for x in range(10) if x % 2 == 0]  # [0, 2, 4, 6, 8]</div>
+            <div class="item-time">2026-06-01 11:15</div>
+        </div>
+        <div class="item">
+            <div class="item-title">Python字符串常用方法</div>
+            <div class="item-content">【字符串定义】<br>s = "Hello World"<br><br>【字符串索引和切片】<br>s[0]           # 'H'<br>s[-1]           # 'd'<br>s[0:5]         # 'Hello'<br>s[6:]           # 'World'<br>s[::2]          # 'HloWrd'<br><br>【常用方法】<br>s.lower()         # 'hello world'<br>s.upper()         # 'HELLO WORLD'<br>s.title()         # 'Hello World'<br>s.capitalize()  # 'Hello world'<br><br>【查找和统计】<br>s.find('o')        # 4 (第一个o的索引)<br>s.rfind('o')     # 7 (最后一个o的索引)<br>s.count('l')      # 3<br><br>【判断方法】<br>s.startswith('He')  # True<br>s.endswith('d')    # True<br>s.isalpha()       # 是否全字母<br>s.isdigit()       # 是否全数字<br>s.islower()       # 是否全小写<br>s.isupper()       # 是否全大写<br>s.isspace()       # 是否全空格<br><br>【替换和分割】<br>s.replace('World', 'Python')  # 'Hello Python'<br>s.split()        # ['Hello', 'World']<br>s.split('o')       # ['Hell', ' W', 'rld']<br><br>【连接】<br>'-'.join(['a', 'b', 'c'])  # 'a-b-c'<br><br>【去除空白】<br>s.strip()        # 去除两端空白<br>s.lstrip()       # 去除左端空白<br>s.rstrip()       # 去除右端空白<br><br>【填充】<br>s.center(20, '*')   # 居中填充<br>s.ljust(20, '*')  # 左对齐填充<br>s.rjust(20, '*')  # 右对齐填充<br><br>【格式化】<br>"{0} + {1} = {2}".format(1, 2, 3)  # '1 + 2 = 3'<br>f"{a} + {b} = {a+b}"   # f-string<br><br>【字符串是不可变的！】<br>s = "Hello"<br>s[0] = "h"    # 错误！<br>s = "h" + s[1:]  # 正确：创建新字符串</div>
+            <div class="item-time">2026-06-01 11:20</div>
+        </div>
+        <div class="item">
+            <div class="item-title">Python字典常用方法</div>
+            <div class="item-content">【字典定义】<br>d = {"name": "张三", "age": 20, "gender": "男"}<br><br>【访问元素】<br>d["name"]        # '张三'<br>d.get("name")     # '张三'<br>d.get("score", 0)  # 不存在返回默认值0<br><br>【添加/修改】<br>d["score"] = 90    # 添加或修改<br><br>【删除】<br>del d["age"]       # 删除键<br>d.pop("age")        # 删除并返回值<br>d.popitem()         # 删除最后一个键值对<br>d.clear()           # 清空<br><br>【遍历字典】<br>for key in d:<br>    print(key)<br><br>for value in d.values():<br>    print(value)<br><br>for key, value in d.items():<br>    print(f"{key}: {value}")<br><br>【常用方法】<br>d.keys()           # 所有键<br>d.values()        # 所有值<br>d.items()         # 所有键值对<br>d.copy()          # 浅复制<br>d.update(new_dict)  # 合并字典<br><br>【字典推导式】<br>new_dict = {k: v for k, v in d.items() if 条件}<br><br>示例：<br>squares = {x: x**2 for x in range(5)}<br># {0: 0, 1: 1, 2: 4, 3: 9, 4: 16}<br><br>【字典特点】<br>- 键必须是不可变类型（字符串、数字、元组）<br>- 值可以是任意类型<br>- 键不能重复，后者覆盖前者<br>- Python 3.7+ 字典保持插入顺序</div>
+            <div class="item-time">2026-06-01 11:25</div>
+        </div>
+        <div class="item">
+            <div class="item-title">Python函数定义与使用</div>
+            <div class="item-content">【函数定义】<br>def 函数名(参数1, 参数2):<br>    """文档字符串"""<br>    # 函数体<br>    return 返回值<br><br>【示例】<br>def greet(name):<br>    """打招呼函数"""<br>    return f"你好，{name}！"<br><br>【参数类型】<br>1. 位置参数：按顺序传递<br>def add(a, b):<br>    return a + b<br><br>add(1, 2)  # 3<br><br>2. 关键字参数：按名称传递<br>add(a=1, b=2)<br>add(b=2, a=1)  # 顺序可以换<br><br>3. 默认参数：有默认值<br>def power(x, n=2):<br>    return x ** n<br><br>power(3)     # 9 (n默认2)<br>power(3, 3)   # 27<br><br>4. 可变参数：*args<br>def sum_numbers(*args):<br>    total = 0<br>    for n in args:<br>        total += n<br>    return total<br><br>sum_numbers(1, 2, 3, 4)  # 10<br><br>5. 关键字可变参数：**kwargs<br>def print_info(**kwargs):<br>    for k, v in kwargs.items():<br>        print(f"{k}: {v}")<br><br>print_info(name="张三", age=20)<br><br>【参数顺序】<br>位置参数 -&gt; *args -&gt; 默认参数 -&gt; **kwargs<br><br>def func(a, *args, b=10, **kwargs):<br>    pass<br><br>【返回值】<br>return None  # 或者省略return<br>return a, b  # 返回元组<br><br>【匿名函数lambda】<br>square = lambda x: x ** 2<br>square(5)  # 25<br><br>add = lambda a, b: a + b<br><br>常用于：<br>map(lambda x: x*2, [1,2,3])<br>filter(lambda x: x&gt;0, [-1,0,1,2])<br>sorted(list, key=lambda x: x["age"])<br><br>【作用域】<br>- 局部变量：函数内部<br>- 全局变量：函数外部<br>global 声明使用全局变量<br><br>【注意】<br>- 默认参数必须在位置参数后面<br>- 可变参数和关键字可变参数只能有一个</div>
+            <div class="item-time">2026-06-01 11:30</div>
+        </div>
+        <div class="item">
+            <div class="item-title">Python文件操作</div>
+            <div class="item-content">【打开文件】<br>open(filename, mode)<br><br>mode参数：<br>'r'   只读（默认）<br>'w'   写入（覆盖）<br>'a'   追加<br>'r+'  读写<br>'b'   二进制模式<br><br>【with语句（推荐）】<br>with open('file.txt', 'r', encoding='utf-8') as f:<br>    content = f.read()<br># 自动关闭文件<br><br>【读取文件】<br>with open('file.txt', 'r', encoding='utf-8') as f:<br>    f.read()       # 读取全部<br>    f.read(100)      # 读取指定字符数<br>    f.readline()     # 读取一行<br>    f.readlines()    # 读取所有行，返回列表<br><br>【写入文件】<br>with open('file.txt', 'w', encoding='utf-8') as f:<br>    f.write('Hello World')<br>    f.writelines(['a\n', 'b\n'])<br><br>【文件定位】<br>f.tell()          # 当前位置<br>f.seek(0)         # 移动到开头<br>f.seek(10)        # 移动到第10个字符<br><br>【CSV文件操作】<br>import csv<br><br># 读取CSV：<br>with open('data.csv', 'r', encoding='utf-8') as f:<br>    reader = csv.reader(f)<br>    for row in reader:<br>        print(row)<br><br># 写入CSV：<br>with open('data.csv', 'w', newline='', encoding='utf-8') as f:<br>    writer = csv.writer(f)<br>    writer.writerow(['a', 'b', 'c'])<br>    writer.writerows([[1,2,3], [4,5,6]])<br><br>【JSON文件操作】<br>import json<br><br># 读取JSON：<br>with open('data.json', 'r', encoding='utf-8') as f:<br>    data = json.load(f)<br><br># 写入JSON：<br>with open('data.json', 'w', encoding='utf-8') as f:<br>    json.dump(data, f, ensure_ascii=False, indent=4)<br><br>【os模块操作文件】<br>import os<br><br>os.getcwd()          # 当前工作目录<br>os.listdir('.')      # 列出目录内容<br>os.mkdir('dir')     # 创建目录<br>os.rmdir('dir')     # 删除空目录<br>os.remove('file')   # 删除文件<br>os.rename('old', 'new')  # 重命名<br>os.path.exists('path')  # 存在吗<br>os.path.isfile('path')   # 是文件吗<br>os.path.isdir('path')   # 是目录吗<br>os.path.join('a', 'b')  # 路径拼接<br><br>【注意】<br>- 务必关闭文件（with自动处理）<br>- 注意编码问题，统一用utf-8<br>- Windows路径用正斜杠/或双反斜杠\\</div>
+            <div class="item-time">2026-06-01 11:35</div>
+        </div>
+        <div class="item">
+            <div class="item-title">Python异常处理</div>
+            <div class="item-content">【基本语法】<br>try:<br>    # 可能出错的代码<br>except 异常类型:<br>    # 处理异常<br>else:<br>    # 没有异常时执行<br>finally:<br>    # 无论如何都执行<br><br>【示例】<br>try:<br>    x = int(input("请输入数字: "))<br>    result = 10 / x<br>    print(result)<br>except ValueError:<br>    print("请输入有效的数字")<br>except ZeroDivisionError:<br>    print("不能除以零")<br>except Exception as e:<br>    print(f"出错了: {e}")<br>else:<br>    print("计算成功")<br>finally:<br>    print("程序结束")<br><br>【常见异常类型】<br>Exception          # 所有异常的基类<br><br>ValueError         # 数值错误<br>TypeError          # 类型错误<br>IndexError         # 索引超出范围<br>KeyError           # 字典键不存在<br>FileNotFoundError   # 文件不存在<br>ZeroDivisionError  # 除零错误<br>AttributeError    # 属性不存在<br><br>【主动抛出异常】<br>raise ValueError("错误信息")<br><br>【自定义异常】<br>class MyError(Exception):<br>    def __init__(self, message):<br>        self.message = message<br><br>raise MyError("自定义错误")<br><br>【assert断言】<br>assert 条件, "错误信息"<br><br>assert x &gt; 0, "x必须大于0"<br><br>【异常处理原则】<br>1. 捕获具体异常，不要捕获所有<br>2. 异常信息要清晰<br>3. 不要用异常控制正常流程<br>4. finally用于清理资源</div>
+            <div class="item-time">2026-06-01 11:40</div>
+        </div>
+        <div class="item">
+            <div class="item-title">Tkinter图形界面开发</div>
+            <div class="item-content">【核心组件】<br>- Tk()：主窗口<br>- Frame：容器组件<br>- Label：文本标签<br>- Button：按钮<br>- Entry：单行输入<br>- Text：多行输入<br>- Treeview：表格视图<br>- Canvas：绘图画布<br><br>【布局管理器】<br>1. pack()：简单的上下左右布局<br>2. grid()：表格布局，行列精确控制<br>3. place()：绝对坐标定位<br><br>【事件处理】<br>- command参数：按钮点击回调<br>- bind()方法：绑定事件<br><br>【实际应用】<br>- 大学人生模拟器：主游戏界面、属性显示、活动选择<br>- OD可视化工具：文件选择、数据加载、画布绘图<br>- 知识外脑：分类导航、内容编辑、列表展示</div>
+            <div class="item-time">2026-06-01 09:05</div>
+        </div>
+        <div class="item">
+            <div class="item-title">JSON数据持久化</div>
+            <div class="item-content">【JSON简介】<br>JSON(JavaScript Object Notation)是一种轻量级数据交换格式，易于人类阅读和编写，也易于机器解析和生成。<br><br>【Python操作JSON】<br>- json.dump()：将Python对象写入JSON文件<br>- json.load()：从JSON文件读取Python对象<br>- json.dumps()：将Python对象转为JSON字符串<br>- json.loads()：将JSON字符串转为Python对象<br><br>【数据结构设计】<br>知识外脑数据结构：<br>{<br>  "xuexi": [],    # 学习笔记<br>  "zuoye": [],    # 作业<br>  "yicuoti": [],  # 易错题<br>  "lianjie": []   # 链接<br>}<br><br>每条记录包含：<br>- biaoti：标题<br>- neirong：内容<br>- lianjie：链接<br>- shijian：时间戳<br>- tupian：图片路径<br><br>【异常处理】<br>使用try-except处理文件不存在、解析错误等情况。</div>
+            <div class="item-time">2026-06-01 09:10</div>
+        </div>
+        <div class="item">
+            <div class="item-title">PIL/Pillow图像处理</div>
+            <div class="item-content">【PIL简介】<br>PIL(Python Imaging Library)是Python的第三方图像处理库，Pillow是其分支维护版本。<br><br>【常用功能】<br>1. 图片打开：Image.open(path)<br>2. 图片保存：Image.save(path)<br>3. 调整大小：thumbnail(size, resample)<br>4. 图片格式转换<br><br>【Tkinter显示图片】<br>from PIL import Image, ImageTk<br><br>img = Image.open("photo.jpg")<br>img.thumbnail((500, 350), Image.Resampling.LANCZOS)<br>photo = ImageTk.PhotoImage(img)<br>label.config(image=photo)<br>label.image = photo  # 保持引用，防止被垃圾回收<br><br>【注意事项】<br>- 图片路径需要正确编码<br>- 显示前需要保持ImageTk对象的引用<br>- 支持PNG、JPG、GIF、BMP等常见格式</div>
+            <div class="item-time">2026-06-01 09:15</div>
+        </div>
+        <div class="item">
+            <div class="item-title">HTML生成与导出</div>
+            <div class="item-content">【HTML基础结构】<br>&lt;!DOCTYPE html&gt;<br>&lt;html&gt;<br>&lt;head&gt;<br>  &lt;meta charset="UTF-8"&gt;<br>  &lt;title&gt;标题&lt;/title&gt;<br>  &lt;style&gt;CSS样式&lt;/style&gt;<br>&lt;/head&gt;<br>&lt;body&gt;网页内容&lt;/body&gt;<br>&lt;/html&gt;<br><br>【CSS样式技巧】<br>1. 渐变背景：linear-gradient()<br>2. 圆角边框：border-radius<br>3. 弹性布局：display:flex<br>4. 阴影效果：box-shadow<br>5. 响应式设计：max-width、百分比<br><br>【Python生成HTML】<br>使用f-string模板：<br>html = f'''&lt;div class="item"&gt;<br>  &lt;h2&gt;{title}&lt;/h2&gt;<br>  &lt;p&gt;{content}&lt;/p&gt;<br>&lt;/div&gt;'''<br><br>【HTML转义】<br>特殊字符需要转义：<br>&amp; → &amp;amp;<br>&lt; → &amp;lt;<br>&gt; → &amp;gt;<br>" → &amp;quot;<br>' → &amp;#39;<br><br>【实际应用】<br>知识外脑导出HTML网页，支持在浏览器打开和分享。</div>
+            <div class="item-time"></div>
+        </div>
+    </div>
+<div class="section " id="zuoye">
+        <h2>作业</h2>
+        <div class="item">
+            <div class="item-title">作业一：大学人生模拟器</div>
+            <div class="item-content">【项目概述】<br>模拟大学毕业前30周的生活，通过合理分配体力，平衡财富、学业、健康、心情等属性，应对随机事件，获得不同成就结局。<br><br>【核心功能】<br>1. 属性系统<br>   - 财富值(wealth)：初始1000<br>   - 学业水平(academic_level)：初始50，影响奖学金等<br>   - 健康度(health)：初始80，为0时游戏结束<br>   - 心情(mood)：初始70，影响效率<br>   - 体力值(energy)：每周重置为5点<br><br>2. 活动系统<br>   - 学习(2体力)：+10学业，-5心情，-2健康<br>   - 兼职(3体力)：+500财富，-5健康，-3心情<br>   - 锻炼(2体力)：+10健康，+5心情<br>   - 出去逛逛(1体力)：+5健康，+5心情，触发随机事件<br>   - 社交(2体力)：+10心情，-50财富，-2学业<br>   - 娱乐(2体力)：+15心情，-100财富，-3健康<br><br>3. 随机事件系统<br>   - 正面事件：奖学金、恋爱、获奖等<br>   - 负面事件：生病、挂科、投资失败等<br>   - 条件触发：基于属性值<br><br>4. 游戏机制<br>   - 30周倒计时<br>   - 体力分配策略<br>   - 健康为0触发结局<br>   - 成就系统<br><br>【技术要点】<br>- 面向对象设计<br>- Tkinter GUI<br>- 随机事件算法<br>- 状态管理<br><br>【文件位置】<br>university_life_game/university_life_simulator.py</div>
+            <div class="item-time">2026-06-01 09:30</div>
+        </div>
+        <div class="item">
+            <div class="item-title">作业二：Python知识外脑工具</div>
+            <div class="item-content">【项目概述】<br>个人专属知识管理工具，支持记录学习过程、作业、易错题、实用链接，可生成分享网页。<br><br>【四大分类】<br>1. 学习笔记：记录所学所思<br>2. 作业：作业完成情况<br>3. 易错题：错题总结归纳<br>4. 链接：实用学习资源<br><br>【核心功能】<br>1. 内容管理<br>   - 添加：标题、内容、链接、图片<br>   - 删除：选中后删除<br>   - 查看：详情窗口浏览<br><br>2. 图片支持<br>   - 选择本地图片<br>   - 自动保存到tupian_wenjian文件夹<br>   - 详情窗口显示大图<br><br>3. 数据持久化<br>   - JSON格式存储：wai_nao_shuju.json<br>   - 图片独立文件夹管理<br><br>4. 网页导出<br>   - 生成美观的HTML网页<br>   - 支持图片显示<br>   - 浏览器直接打开<br><br>【界面设计】<br>- 左侧：分类导航按钮<br>- 右侧上方：内容列表（Treeview）<br>- 右侧下方：添加表单<br>- 底部：状态栏显示统计<br><br>【技术要点】<br>- Tkinter GUI开发<br>- JSON数据序列化<br>- PIL图像处理<br>- HTML模板生成<br><br>【文件位置】<br>主程序：knowledge_brain.py（已重写为简化版）<br>数据文件：wai_nao_shuju.json<br>图片目录：tupian_wenjian/<br><br>【作业提交】<br>1. DDL：第四周课堂时间<br>2. 标准：链接可打开<br>3. 目标：打造个人知识外脑</div>
+            <div class="item-time">2026-06-01 09:35</div>
+        </div>
+        <div class="item">
+            <div class="item-title">作业三：OD矩阵期望线可视化</div>
+            <div class="item-content">【项目概述】<br>交通规划领域的OD（Origin-Destination，起终点）矩阵可视化工具，通过期望线图直观展示区域间的交通需求分布。<br><br>【数据输入】<br>需要三个CSV文件：<br>1. 节点文件(nodes.csv)<br>   - node_id：节点编号<br>   - x_coord, y_coord：坐标<br>   - name：节点名称<br><br>2. 路段文件(links.csv)<br>   - link_id：路段编号<br>   - from_node, to_node：起终点<br>   - length, free_speed：长度、自由流速度<br>   - lanes, capacity：车道数、容量<br>   - mode, direction：模式、方向<br><br>3. OD矩阵文件(od.csv)<br>   - origin：起点编号<br>   - destination：终点编号<br>   - demand：交通需求量<br><br>【可视化功能】<br>1. 节点绘制<br>   - 蓝色圆点表示<br>   - 标签显示名称<br><br>2. 路段绘制<br>   - 灰色虚线表示<br>   - 仅作背景参考<br><br>3. 期望线（OD线）<br>   - 红色箭头线表示<br>   - 线宽与需求量成正比<br>   - 箭头方向表示流向<br>   - 中间标注需求数值<br><br>4. 交互控制<br>   - 旋转角度滑块（0-360度）<br>   - 实时更新显示<br><br>【核心算法】<br>1. 坐标转换<br>   - 计算坐标范围<br>   - 缩放比例自适应画布<br>   - 绕中心点旋转<br><br>2. 旋转算法<br>   x' = (x-cx)*cosθ - (y-cy)*sinθ + cx<br>   y' = (x-cx)*sinθ + (y-cy)*cosθ + cy<br><br>3. 线宽计算<br>   linewidth = 1 + (demand/max_demand)*4<br><br>【技术要点】<br>- Tkinter Canvas绘图<br>- 数学坐标转换<br>- 三角函数应用<br>- CSV文件解析<br><br>【文件位置】<br>od可视化.py</div>
+            <div class="item-time">2026-06-01 09:40</div>
+        </div>
+        <div class="item">
+            <div class="item-title">大作业：Python代码认知与深度理解</div>
+            <div class="item-content">【一、Python代码执行原理】<br><br>Python解释器工作流程：<br>源代码(.py) -&gt; 解析 -&gt; 字节码(.pyc) -&gt; 虚拟机(PVM) -&gt; 执行<br><br>1. 解析阶段<br>   - 词法分析：将代码分解为token<br>   - 语法分析：构建抽象语法树(AST)<br>   - 语义分析：检查类型、作用域等<br><br>2. 编译阶段<br>   - AST转换为字节码<br>   - 字节码存储在__pycache__目录<br><br>3. 解释阶段<br>   - Python虚拟机(PVM)逐条执行字节码<br><br>【理解意义】<br>- Python是解释型语言，不是编译成机器码<br>- GIL（全局解释器锁）限制多线程并行<br>- 但内置函数是C实现的，很快<br><br><br>【二、Python变量与内存管理】<br><br>【核心概念】<br>1. 变量是标签，不是盒子<br>   a = [1, 2, 3]<br>   b = a  # b和a指向同一个对象<br>   b.append(4)  # a也会变！<br><br>2. 引用计数<br>   - 每个对象有引用计数<br>   - 计数为0时被回收<br>   - 循环引用需要分代回收<br><br>3. 内存优化技巧<br>   - 使用生成器节省内存：(x**2 for x in range(1000000))<br>   - 及时释放大对象：del big_data<br>   - 深拷贝避免共享：copy.deepcopy()<br><br><br>【三、Python面向对象进阶】<br><br>【Python一切皆对象】<br>- 函数是对象<br>- 类是对象（type创建）<br>- 模块是对象<br><br>【魔法方法】<br>__init__     初始化<br>__str__      字符串表示<br>__repr__     官方表示<br>__len__      len()<br>__getitem__  []访问<br>__setitem__  []赋值<br>__call__     函数调用<br><br>【三大特性】<br>1. 封装：_name（约定私有）、__name（名称修饰）<br>2. 继承：class Dog(Animal)<br>3. 多态：同一接口，不同实现<br><br><br>【四、函数式编程】<br><br>【一等公民函数】<br>- 赋值给变量：f = greet<br>- 作为参数：map(func, list)<br>- 作为返回值：闭包<br>- 存储在数据结构中<br><br>【高阶函数】<br>map()     应用函数到每个元素<br>filter()  筛选满足条件的元素<br>reduce()  累积计算<br><br>【闭包】<br>def make_counter():<br>    count = 0<br>    def counter():<br>        nonlocal count<br>        count += 1<br>        return count<br>    return counter<br><br>【装饰器】<br>在不修改原函数的情况下增加功能，如计时、日志、缓存等。<br><br><br>【五、模块与包】<br><br>【模块导入】<br>import module<br>from module import func<br>from module import *  # 不推荐<br>import module as alias<br><br>【包结构】<br>my_package/<br>    __init__.py  # 标识包，可初始化<br>    module1.py<br>    module2.py<br><br>【常用标准库】<br>math        数学运算<br>random      随机数<br>datetime    日期时间<br>os          操作系统<br>sys         系统相关<br>json        JSON处理<br>csv         CSV处理<br>collections 集合扩展<br>itertools   迭代工具<br><br><br>【六、代码规范PEP8】<br><br>【为什么要规范？】<br>- 代码可读性最重要<br>- 统一风格便于协作<br>- 减少维护成本<br><br>【核心规范】<br>1. 缩进：4个空格，不用Tab<br>2. 行长度：不超过79字符<br>3. 空行：函数间空两行，方法间空一行<br>4. 命名：<br>   - 模块：my_module<br>   - 类：MyClass<br>   - 函数/变量：my_func<br>   - 常量：MAX_SIZE<br>5. 导入：分组（标准库、第三方、本地）<br>6. 注释：文档字符串三引号<br><br>【检查工具】<br>flake8  检查PEP8<br>black   自动格式化<br>pylint  代码质量分析<br><br><br>【七、错误与调试】<br><br>【常见错误类型】<br>SyntaxError      语法错误<br>TypeError        类型错误<br>ValueError       数值错误<br>IndexError       索引越界<br>KeyError         键不存在<br>NameError        名称未定义<br>ZeroDivisionError 除零<br><br>【调试技巧】<br>1. print调试：简单直接<br>2. logging：更灵活的日志<br>3. try-except：捕获并记录<br>4. pdb：交互式调试器<br>5. IDE断点：图形化调试<br><br>【防御性编程】<br>- 参数检查<br>- 边界条件处理<br>- 默认值处理<br>- 清晰的错误信息<br><br><br>【八、设计模式】<br><br>【常用模式】<br>1. 单例模式：确保一个类只有一个实例<br>2. 工厂模式：根据参数创建不同对象<br>3. 观察者模式：一对多通知<br>4. 策略模式：封装算法，可互换<br>5. 装饰器模式：动态添加功能<br>6. 适配器模式：接口转换<br><br>【意义】<br>- 提高代码可维护性<br>- 减少重复代码<br>- 解耦代码模块<br>- 便于团队协作<br><br><br>【九、并发编程】<br><br>【并发vs并行】<br>并发：看似同时执行（单核切换）<br>并行：真正同时执行（多核）<br><br>【GIL的影响】<br>- Python解释器同一时间只能执行一个线程<br>- 但IO操作时会释放GIL<br><br>【选择方案】<br>IO密集型（网络、文件）：多线程、asyncio<br>计算密集型（CPU）：多进程<br><br>【常用模块】<br>threading     多线程<br>multiprocessing  多进程<br>asyncio       异步IO<br><br><br>【十、性能优化】<br><br>【原则】<br>1. 先让代码工作<br>2. 测量找出瓶颈（不要猜测）<br>3. 优化热点代码<br>4. 保持代码可读性<br>5. 再次测量验证<br><br>【测量工具】<br>time.time()     简单计时<br>timeit          精确计时<br>cProfile        性能分析<br>line_profiler   行级分析<br><br>【优化策略】<br>1. 使用内置数据结构（C实现，快）<br>2. 避免不必要的计算（预先计算）<br>3. 使用生成器节省内存<br>4. 用NumPy代替原生列表<br>5. 局部变量比全局变量快<br>6. 用算法复杂度降低（O(n2)→O(n log n)）<br>7. 空间换时间（记忆化、缓存）<br><br>【记住】<br>过早优化是万恶之源！<br><br><br>【十一、测试入门】<br><br>【为什么测试？】<br>- 确保代码正确<br>- 重构有信心<br>- 文档化代码行为<br>- 防止回归bug<br><br>【测试工具】<br>unittest  标准库<br>pytest    第三方，更简洁<br><br>【pytest示例】<br>def test_add():<br>    assert add(1, 2) == 3<br><br>【测试类型】<br>1. 单元测试：单个函数/类<br>2. 集成测试：多个模块协作<br>3. 端到端测试：完整流程<br><br>【TDD：测试驱动开发】<br>1. 先写失败的测试<br>2. 写代码让测试通过<br>3. 重构优化<br><br>【测试覆盖率】<br>检查测试覆盖了多少代码，越高越好。<br><br><br>【总结：对代码的认知】<br><br>1. 代码是写给人看的，顺便给机器执行<br>2. 可读性 &gt; 巧妙性 &gt; 微优化<br>3. 理解原理比死记语法更重要<br>4. 错误是常态，调试是必备技能<br>5. 测试是质量保证，不是负担<br>6. 设计模式是经验，不是教条<br>7. 性能优化要基于数据，不是感觉<br>8. 持续学习，保持好奇心<br><br>Python的哲学：<br>- 简单优于复杂<br>- 优美优于丑陋<br>- 可读性很重要<br>- 现在做总比不做好</div>
+            <div class="item-time">2026-06-01 16:00</div>
+        </div>
+    </div>
+<div class="section " id="yicuoti">
+        <h2>易错题</h2>
+        <div class="item">
+            <div class="item-title">Python列表可变默认参数陷阱</div>
+            <div class="item-content">【问题描述】<br>函数默认参数使用可变对象（如列表），多次调用函数时，默认参数会累积。<br><br>【错误代码】<br>def func(a=[]):<br>    a.append(1)<br>    print(a)<br><br>func()  # [1]<br>func()  # [1, 1]  # 问题来了！<br>func()  # [1, 1, 1]<br><br>【原因分析】<br>Python函数默认参数在函数定义时创建，不是调用时复用同一对象。<br><br>【正确写法】<br>def func(a=None):<br>    if a is None:<br>        a = []<br>    a.append(1)<br>    print(a)<br><br>func()  # [1]<br>func()  # [1]<br>func()  # [1]<br><br>【学习心得】<br>这是Python函数的经典陷阱，默认参数要用不可变对象（None、数字、字符串等）作为默认值。</div>
+            <div class="item-time">2026-06-01 12:00</div>
+        </div>
+        <div class="item">
+            <div class="item-title">Python整数缓存机制</div>
+            <div class="item-content">【问题描述】<br>对小整数（-5到256之间）Python会缓存复用同一个对象，但大整数不会。<br><br>【示例】<br>a = 100<br>b = 100<br>print(a is b)  # True<br><br>a = 1000<br>b = 1000<br>print(a is b)  # False  # 可能是False？<br><br>【原因分析】<br>Python为了性能优化，缓存了小整数对象。<br><br>【注意】<br>- is 判断的是对象身份（id）<br>- == 判断的是值相等<br>- 比较值应该用==，不是is<br><br>正确：<br>print(a == b)  # 总是用==</div>
+            <div class="item-time">2026-06-01 12:05</div>
+        </div>
+        <div class="item">
+            <div class="item-title">Python变量作用域混淆</div>
+            <div class="item-content">【问题描述】<br>在函数内部修改全局变量时容易出错。<br><br>【错误代码】<br>count = 0<br><br>def inc():<br>    count += 1  # 错误！<br><br>inc()  # UnboundLocalError<br><br>【原因分析】<br>Python认为count在函数内赋值，会被当作局部变量，但赋值前引用，所以报错。<br><br>【正确写法】<br>方法1：global声明<br>global count<br>count = 0<br><br>def inc():<br>    global count<br>    count += 1<br><br>方法2：返回值<br>count = 0<br><br>def inc(c):<br>    return c + 1<br><br>count = inc(count)<br><br>【学习心得】<br>- 函数内访问全局变量需要global声明，或者通过参数传递。</div>
+            <div class="item-time">2026-06-01 12:10</div>
+        </div>
+        <div class="item">
+            <div class="item-title">Python列表循环修改问题</div>
+            <div class="item-content">【问题描述】<br>遍历列表同时删除元素，导致索引错乱。<br><br>【错误代码】<br>lst = [1, 2, 3, 4, 5]<br><br>for i in lst:<br>    if i % 2 == 0:<br>        lst.remove(i)<br><br>print(lst)  # [1, 3, 5]？实际：可能不是预期结果！<br><br>【原因分析】<br>删除元素后，后续元素前移，导致跳过元素。<br><br>【正确写法】<br>方法1：创建新列表<br>new_lst = [x for x in lst if x % 2 != 0]<br><br>方法2：倒序遍历<br>for i in range(len(lst)-1, -1, -1):<br>    if lst[i] % 2 == 0:<br>        del lst[i]<br><br>方法3：while循环<br>i = 0<br>while i &lt; len(lst):<br>    if lst[i] % 2 == 0:<br>        del lst[i]<br>    else:<br>        i += 1<br><br>【学习心得】<br>遍历列表时不要修改列表，创建新列表更安全。</div>
+            <div class="item-time">2026-06-01 12:15</div>
+        </div>
+        <div class="item">
+            <div class="item-title">Python字典遍历中修改字典</div>
+            <div class="item-content">【问题描述】<br>遍历字典时删除键，报错RuntimeError。<br><br>【错误代码】<br>d = {"a": 1, "b": 2, "c": 3}<br><br>for k in d:<br>    if d[k] &gt; 1:<br>        del d[k]  # RuntimeError！<br><br>【原因分析】<br>遍历字典时不能修改字典大小。<br><br>【正确写法】<br>方法1：遍历keys列表<br>for k in list(d.keys()):<br>    if d[k] &gt; 1:<br>        del d[k]<br><br>方法2：字典推导式创建新字典<br>d = {k: v for k, v in d.items() if v &lt;= 1}<br><br>【学习心得】<br>遍历字典时不要修改字典，创建新字典或遍历keys列表副本。</div>
+            <div class="item-time">2026-06-01 12:20</div>
+        </div>
+        <div class="item">
+            <div class="item-title">Python字符串格式化中的is和==</div>
+            <div class="item-content">【问题描述】<br>混淆is和==的使用场景。<br><br>【区别】<br>== 比较值是否相等<br>is 比较对象身份（id）是否相同<br><br>【示例】<br>a = [1, 2, 3]<br>b = [1, 2, 3]<br><br>print(a == b)  # True<br>print(a is b)  # False<br><br>c = a<br>print(a is c)  # True<br><br>【正确使用】<br>- 比较值用==<br>- 判断None用is<br>- 判断类型用isinstance<br><br>正确：<br>if x is None:  # 推荐<br>if x == None:  # 不推荐<br><br>【学习心得】<br>is用于判断对象是否同一对象，==判断值相等。</div>
+            <div class="item-time">2026-06-01 12:25</div>
+        </div>
+        <div class="item">
+            <div class="item-title">Python浅拷贝深拷贝</div>
+            <div class="item-content">【问题描述】<br>复制包含可变对象时，只复制了引用，修改影响原对象。<br><br>【示例】<br>a = [[1, 2], [3, 4]]<br>b = a.copy()  # 浅拷贝<br><br>b[0][0] = 99<br>print(a)  # [[99, 2], [3, 4]]  # a也变了！<br><br>【原因分析】<br>浅拷贝只复制外层列表，内层列表还是共享。<br><br>【正确写法】<br>import copy<br><br>b = copy.deepcopy(a)  # 深拷贝<br><br>b[0][0] = 99<br>print(a)  # 不变<br><br>【学习心得】<br>- 浅拷贝.copy()或切片：只复制一层<br>- 深拷贝copy.deepcopy()：完全独立复制<br>- 根据需要选择合适的拷贝方式</div>
+            <div class="item-time"></div>
+        </div>
+        <div class="item">
+            <div class="item-title">Tkinter lambda闭包陷阱</div>
+            <div class="item-content">【问题描述】<br>在循环中创建按钮，绑定lambda命令时，所有按钮都执行最后一个命令。<br><br>【错误代码】<br>for text, key in items:<br>    tk.Button(text=text, command=lambda: func(key)).pack()<br># 所有按钮的key都是最后一个值！<br><br>【原因分析】<br>Python的闭包在调用时才查找变量，循环结束后key指向最后一个值。<br><br>【正确写法】<br>方法1：使用默认参数<br>for text, key in items:<br>    tk.Button(text=text, command=lambda k=key: func(k)).pack()<br><br>方法2：使用functools.partial<br>from functools import partial<br>for text, key in items:<br>    tk.Button(text=text, command=partial(func, key)).pack()<br><br>【学习心得】<br>这是Python闭包的常见陷阱，在GUI开发中尤其容易遇到。理解闭包和作用域是关键。</div>
+            <div class="item-time">2026-06-01 09:50</div>
+        </div>
+        <div class="item">
+            <div class="item-title">Tkinter图片显示被垃圾回收</div>
+            <div class="item-content">【问题描述】<br>图片在Label上显示后很快消失，不显示任何图片。<br><br>【错误代码】<br>img = Image.open("photo.jpg")<br>photo = ImageTk.PhotoImage(img)<br>label.config(image=photo)<br># 函数结束后photo被回收！<br><br>【原因分析】<br>Tkinter不保持对PhotoImage对象的引用，当局部变量被垃圾回收时，图片就消失了。<br><br>【正确写法】<br>方法1：保存到实例属性<br>self.photo = ImageTk.PhotoImage(img)<br>label.config(image=self.photo)<br><br>方法2：保存到Label对象<br>label.image = photo<br><br>【学习心得】<br>这是Tkinter图像处理的经典坑点，必须保持ImageTk对象的引用。</div>
+            <div class="item-time">2026-06-01 09:55</div>
+        </div>
+        <div class="item">
+            <div class="item-title">Python整数除法</div>
+            <div class="item-content">【问题描述】<br>Python 2和Python 3除法行为不同。<br><br>【Python 2】<br>5 / 2   # 2 (整数除法)<br>5 // 2  # 2<br>5.0 / 2  # 2.5<br><br>【Python 3】<br>5 / 2   # 2.5 (浮点除法)<br>5 // 2  # 2 (整除)<br><br>【统一写法】<br>使用//确保整除<br>使用/确保浮点<br><br>【学习心得】<br>Python 3中/总是返回浮点数，//总是整数除法。</div>
+            <div class="item-time">2026-06-01 12:30</div>
+        </div>
+        <div class="item">
+            <div class="item-title">Python字符串编码问题</div>
+            <div class="item-content">【问题描述】<br>Python 2和Python 3字符串类型不同。<br><br>【Python 2】<br>str = 字节串<br>unicode = Unicode字符串<br><br>【Python 3】<br>str = Unicode字符串<br>bytes = 字节串<br><br>【编码和解码】<br># 字符串转字节<br>b = s.encode('utf-8')<br><br># 字节转字符串<br>s = b.decode('utf-8')<br><br>【常见错误】<br>TypeError: can't concat str to bytes<br><br>【解决方案：<br>确保类型一致<br>统一使用UTF-8编码<br><br>【学习心得】<br>Python 3中str是Unicode，bytes是字节，编码解码要明确。</div>
+            <div class="item-time">2026-06-01 12:35</div>
+        </div>
+        <div class="item">
+            <div class="item-title">Python异常处理过于宽泛</div>
+            <div class="item-content">【问题描述】<br>捕获所有异常，掩盖真正的问题。<br><br>【错误代码】<br>try:<br>    # 代码<br>except:<br>    pass  # 捕获所有，什么都不做<br><br>【问题：<br>- 掩盖真正错误<br>- 调试困难<br>- 可能捕获不该捕获的异常<br><br>【正确写法】<br>捕获具体异常：<br>try:<br>    # 代码<br>except ValueError as e:<br>    print(f"数值错误: {e}")<br>except KeyError as e:<br>    print(f"键不存在: {e}")<br><br>或者至少打印异常信息：<br>try:<br>    # 代码<br>except Exception as e:<br>    print(f"出错: {e}")<br>    import traceback<br>    traceback.print_exc()<br><br>【学习心得】<br>捕获具体异常，记录异常信息，便于调试。</div>
+            <div class="item-time">2026-06-01 12:40</div>
+        </div>
+        <div class="item">
+            <div class="item-title">Scrollbar与Treeview绑定</div>
+            <div class="item-content">【问题描述】<br>滚动条与列表绑定错误，导致滚动功能异常或报错。<br><br>【错误代码】<br># lambda参数不匹配<br>scrollbar = tk.Scrollbar(command=treeview.yview)<br>treeview.configure(yscrollcommand=lambda s, **k: None)  # 错误！<br><br>【正确写法】<br>scrollbar = tk.Scrollbar(orient=tk.VERTICAL)<br>scrollbar.pack(side=tk.RIGHT, fill=tk.Y)<br>treeview.configure(yscrollcommand=scrollbar.set)<br>scrollbar.configure(command=treeview.yview)<br><br>【绑定原理】<br>1. Scrollbar的command：滚动时调用，参数是位置信息<br>2. Treeview的yscrollcommand：内容变化时调用，参数是视图范围<br>3. 双向绑定才能实现同步滚动<br><br>【学习心得】<br>Tkinter的滚动机制需要双向绑定，任何一方缺失都会导致功能异常。</div>
+            <div class="item-time">2026-06-01 10:00</div>
+        </div>
+        <div class="item">
+            <div class="item-title">中文路径与编码问题</div>
+            <div class="item-content">【问题描述】<br>Windows系统下，中文路径的文件读写、图片加载可能出现编码错误。<br><br>【常见错误】<br>1. FileNotFoundError：中文路径找不到<br>2. UnicodeDecodeError：读取文件编码错误<br>3. PIL无法打开带中文路径的图片<br><br>【解决方案】<br>1. 文件读取指定编码<br>with open("中文文件.json", 'r', encoding='utf-8') as f:<br>    data = json.load(f)<br><br>2. 使用os.path处理路径<br>import os<br>path = os.path.join(folder, filename)<br><br>3. 确保系统编码设置<br># 有时需要设置<br>sys.setdefaultencoding('utf-8')  # Python3可能不需要<br><br>4. PIL中文路径<br># 新版本Pillow已较好支持中文路径<br># 若有问题可尝试先复制到临时位置<br><br>【学习心得】<br>编码问题是跨平台开发的常见痛点，统一使用UTF-8编码是最佳实践。</div>
+            <div class="item-time">2026-06-01 10:05</div>
+        </div>
+    </div>
+<div class="section " id="lianjie">
+        <h2>链接</h2>
+        <div class="item">
+            <div class="item-title">Python官方文档</div>
+            <div class="item-content">Python官方教程和文档，最权威的学习资源。</div>
+            <a href="https://docs.python.org/zh-cn/3/" target="_blank" class="item-link">访问链接</a>
+            <div class="item-time">2026-06-01 10:10</div>
+        </div>
+        <div class="item">
+            <div class="item-title">Tkinter教程</div>
+            <div class="item-content">Python GUI编程入门教程。</div>
+            <a href="https://docs.python.org/zh-cn/3/library/tkinter.html" target="_blank" class="item-link">访问链接</a>
+            <div class="item-time">2026-06-01 10:12</div>
+        </div>
+        <div class="item">
+            <div class="item-title">Pillow文档</div>
+            <div class="item-content">Python图像处理库Pillow官方文档。</div>
+            <a href="https://pillow.readthedocs.io/" target="_blank" class="item-link">访问链接</a>
+            <div class="item-time">2026-06-01 10:15</div>
+        </div>
+        <div class="item">
+            <div class="item-title">W3School Python</div>
+            <div class="item-content">Python基础入门教程，适合初学者。</div>
+            <a href="https://www.w3school.com.cn/python/index.asp" target="_blank" class="item-link">访问链接</a>
+            <div class="item-time">2026-06-01 10:18</div>
+        </div>
+        <div class="item">
+            <div class="item-title">菜鸟教程Python</div>
+            <div class="item-content">Python基础到进阶的系统教程。</div>
+            <a href="https://www.runoob.com/python/python-tutorial.html" target="_blank" class="item-link">访问链接</a>
+            <div class="item-time">2026-06-01 10:20</div>
+        </div>
+        <div class="item">
+            <div class="item-title">Python编程从入门到实践</div>
+            <div class="item-content">经典Python入门书籍配套资源。</div>
+            <a href="https://ehmatthes.github.io/pcc_2e/" target="_blank" class="item-link">访问链接</a>
+            <div class="item-time">2026-06-01 12:50</div>
+        </div>
+        <div class="item">
+            <div class="item-title">Python常见问题</div>
+            <div class="item-content">Python官方FAQ，解答常见疑问。</div>
+            <a href="https://docs.python.org/zh-cn/3/faq/index.html" target="_blank" class="item-link">访问链接</a>
+            <div class="item-time">2026-06-01 12:55</div>
+        </div>
+    </div>
+
+    <footer>
+        <p>由知识外脑工具生成 | 导出时间: 2026-06-01 14:41</p>
+    </footer>
+</div>
+<button class="back-to-top" id="backToTop" onclick="scrollToTop()">↑</button>
+<script>
+var currentSection = 'xuexi';
+document.addEventListener('DOMContentLoaded', function() {
+    window.addEventListener('scroll', function() {
+        var btn = document.getElementById('backToTop');
+        if (window.scrollY > 300) btn.style.display = 'block';
+        else btn.style.display = 'none';
+    });
+    var searchInput = document.getElementById('searchInput');
+    searchInput.addEventListener('keypress', function(e) { if (e.key === 'Enter') searchContent(); });
+});
+function showSection(sectionId, btn) {
+    var sections = document.querySelectorAll('.section');
+    sections.forEach(function(section) { section.classList.remove('active'); });
+    document.getElementById(sectionId).classList.add('active');
+    var tabs = document.querySelectorAll('.nav-tab');
+    tabs.forEach(function(tab) { tab.classList.remove('active'); });
+    btn.classList.add('active');
+    currentSection = sectionId;
+    clearSearch();
+}
+function showAll(btn) {
+    var sections = document.querySelectorAll('.section');
+    sections.forEach(function(section) { section.classList.add('active'); });
+    var tabs = document.querySelectorAll('.nav-tab');
+    tabs.forEach(function(tab) { tab.classList.remove('active'); });
+    btn.classList.add('active');
+    currentSection = 'all';
+    clearSearch();
+}
+function searchContent() {
+    var keyword = document.getElementById('searchInput').value.trim();
+    var resultInfo = document.getElementById('searchResult');
+    if (!keyword) { resultInfo.innerHTML = '请输入搜索关键词'; return; }
+    var keywords = keyword.toLowerCase().split(/\s+/).filter(function(k) { return k; });
+    var items = document.querySelectorAll('.item');
+    var matchCount = 0;
+    items.forEach(function(item) {
+        var title = item.querySelector('.item-title');
+        var content = item.querySelector('.item-content');
+        var itemText = '';
+        if (title) itemText += title.textContent.toLowerCase();
+        if (content) itemText += ' ' + content.textContent.toLowerCase();
+        var allMatch = keywords.every(function(k) { return itemText.includes(k); });
+        if (allMatch) {
+            item.style.display = 'block';
+            matchCount++;
+            item.closest('.section').classList.add('active');
+        } else {
+            item.style.display = 'none';
+        }
+    });
+    resultInfo.innerHTML = '找到 ' + matchCount + ' 条匹配结果';
+}
+function clearSearch() {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('searchResult').innerHTML = '';
+    var items = document.querySelectorAll('.item');
+    items.forEach(function(item) { item.style.display = 'block'; });
+    if (currentSection !== 'all') {
+        var sections = document.querySelectorAll('.section');
+        sections.forEach(function(section) {
+            if (section.id === currentSection) section.classList.add('active');
+            else section.classList.remove('active');
+        });
+    } else {
+        var sections = document.querySelectorAll('.section');
+        sections.forEach(function(section) { section.classList.add('active'); });
+    }
+}
+function scrollToTop() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
